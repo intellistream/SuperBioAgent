@@ -6,7 +6,8 @@
 
 - 记录按新到旧展示，排队按先到先执行。当前最多同时执行 2 项，运行与等待合计最多 12 项。取消后要释放位置，忽略迟到的进度和结果。清空记录时保留活动任务。
 - [流程定义](../src/shared/tasks/flows.ts)包含四个步骤。队列在切换步骤时保存快照，步骤内单独推送进度，成功后才到 100%。调整步骤数量时同时核对协议、队列边界和[流程图](../src/renderer/src/features/workspace/Flow.tsx)。
-- `workspace-v1.json` 保存任务和设置。重启后活动任务标为已中断。已完成的本机结果可由 `offlineProvider.restore` 按原请求重建，JSON 和 CSV 保留 `offline-simulation`。性能对比还包含 `trace` 回放分支。
+- 后端接入前，`offlineProvider` 按用户设置的时长推进步骤，响应取消和模拟失败。界面标明结果来源，JSON 和 CSV 保留 `offline-simulation`。性能对比还包含 `trace` 回放分支。
+- `workspace-v1.json` 保存任务和设置。重启后活动任务标为已中断。只有已完成的本机模拟结果可由 `offlineProvider.restore` 按原请求重建。
 
 ## 后端重构后的接入顺序
 
