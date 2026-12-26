@@ -1,6 +1,6 @@
 # SuperBioAgent
 
-**[在官网下载最新版（Windows x64）](https://lab.sage.org.ai/SuperBioAgent/)**
+**[在官网下载最新版](https://lab.sage.org.ai/SuperBioAgent/)**
 
 - **序列分析**　导入 FASTA 文件，查看各位点的特征向量，对比两条序列的评分曲线。
 - **蛋白质结构**　查看残基接触图，旋转和缩放三维结构。

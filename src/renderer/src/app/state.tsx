@@ -9,6 +9,9 @@ declare global {
   }
 }
 export const service = window.superBio
+export const modifier = service.isMac ? '⌘' : 'Ctrl'
+export const platformName = service.isMac ? 'macOS · Apple Silicon' : 'Windows x64'
+export const commandKey = (event: KeyboardEvent) => event.ctrlKey || (service.isMac && event.metaKey)
 export interface AppState extends Workspace {
   chatOpen: boolean
   toggleChat: (target?: boolean) => void

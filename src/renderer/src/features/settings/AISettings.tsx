@@ -287,7 +287,7 @@ function ProfileForm({ value, saved }: { value?: PublicProfile; saved: (id: stri
             <ShieldCheck size={13} />
             {value?.keyState === 'session'
               ? '当前密钥仅在本次会话中可用。'
-              : '密钥由 Windows 加密保护。加密不可用时仅用于本次会话。'}
+              : '密钥由操作系统加密保护。加密不可用时仅用于本次会话。'}
           </small>
         </div>
         <label>

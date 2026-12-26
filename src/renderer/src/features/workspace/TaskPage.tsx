@@ -25,7 +25,7 @@ import { demoTrace } from '../../../../shared/tasks/trace'
 import { symbolTape } from '../../../../shared/tasks/tape'
 import { preset, prefixes } from '../../../../shared/tasks/samples'
 import { info, elapsed, progress, statusText, type Route } from '../../app/library'
-import { service, useApp, useClock, useEscape } from '../../app/state'
+import { commandKey, service, useApp, useClock, useEscape } from '../../app/state'
 import { Art, IconButton, Pill } from '../../shared/ui/elements'
 import { TaskForm } from './TaskForm'
 import { Display } from './Display'
@@ -225,7 +225,7 @@ export function TaskPage({ route }: { route: Extract<Route, { page: 'task' }> })
         !(e.target instanceof Element && e.target.closest('.assistant')) &&
         !active &&
         e.key === 'Enter' &&
-        e.ctrlKey &&
+        commandKey(e) &&
         !document.querySelector('dialog[open]') &&
         requestSchema.safeParse(draft).success
       ) {

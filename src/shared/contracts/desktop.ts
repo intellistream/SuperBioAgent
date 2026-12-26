@@ -14,6 +14,7 @@ export const participants = [
 export const githubPages = [team, mentor, ...participants, 'intellistream/SuperBioAgent'] as const
 export type GitHubPage = (typeof githubPages)[number]
 export interface DesktopAPI extends TaskService {
+  readonly isMac: boolean
   copyText(text: string): Promise<void>
   models: ModelAPI
   chat: ChatAPI

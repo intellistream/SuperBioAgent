@@ -8,6 +8,7 @@ function subscribe<T>(channel: string, callback: (s: T) => void) {
 }
 
 const service: DesktopAPI = {
+  isMac: process.platform === 'darwin',
   copyText: (text) => ipcRenderer.invoke(events.copyText, text),
   github: (page) => ipcRenderer.invoke(events.github, page),
   onProgress: (callback) => subscribe(events.progress, callback),

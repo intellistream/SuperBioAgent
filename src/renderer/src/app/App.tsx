@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronRight, Info, LoaderCircle, X } from 'lucide-react'
 import { type Job, type Request, type Task, type Workspace } from '../../../shared/contracts/tasks'
-import { AppContext, service, type AppState } from './state'
+import { AppContext, commandKey, service, type AppState } from './state'
 import { Sidebar, Toolbar, SearchPanel } from './Shell'
 import { Dialog, IconButton } from '../shared/ui/elements'
 import { info, type Route } from './library'
@@ -128,18 +128,28 @@ export function App() {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing) return
       if (event.repeat || document.querySelector('dialog[open]')) return
-      if (event.ctrlKey && event.key.toLowerCase() === 'j') {
+      if (commandKey(event) && event.key.toLowerCase() === 'j') {
         event.preventDefault()
         toggleChat()
         return
       }
-      if (event.ctrlKey && event.key.toLowerCase() === 'k') {
+      if (commandKey(event) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         search(true)
       }
-      if (event.altKey && event.key === 'ArrowLeft') traverse(-1)
-      if (event.altKey && event.key === 'ArrowRight') traverse(1)
-      if (event.ctrlKey && event.key === '\\' && workspace)
+      if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        // Option + arrow moves or selects words in macOS editors.
+        const target = event.target
+        if (
+          target instanceof HTMLElement &&
+          (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))
+        )
+          return
+        event.preventDefault()
+        traverse(event.key === 'ArrowLeft' ? -1 : 1)
+        return
+      }
+      if (commandKey(event) && event.key === '\\' && workspace)
         void service.configure({ collapsed: !workspace.settings.collapsed })
     }
     const rejected = (event: PromiseRejectionEvent) => {

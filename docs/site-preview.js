@@ -8,11 +8,20 @@
     installer: repo + '/releases/download/v0.1.1/SuperBioAgent-0.1.1-win-x64-setup.exe',
   }
 
-  function fields({ tag, bytes, sha256, installer }) {
+  function fields({ tag, bytes, sha256, installer, mac }) {
     return {
-      text: { tag, size: (bytes / 1048576).toFixed(1) + ' MiB', sha256 },
+      text: {
+        tag,
+        size: (bytes / 1048576).toFixed(1) + ' MiB',
+        sha256,
+        ...(mac && { macSize: (mac.bytes / 1048576).toFixed(1) + ' MiB', macSha256: mac.sha256 }),
+      },
       links: {
         installer,
+        ...(mac && {
+          macInstaller: mac.installer,
+          macRelease: mac.installer.replace(/\/download\/([^/]+)\/[^/]+$/, '/tag/$1'),
+        }),
         release: repo + '/releases/tag/' + tag,
         guide: repo + '/blob/' + tag + '/docs/SuperBioAgent-Quickstart.zh-CN.md',
         example: repo + '/releases/download/' + tag + '/rna-lab.sba-model.json',
@@ -27,6 +36,8 @@
     module.exports = { repo, preview, fields }
     return
   }
+  if (!preview.mac)
+    for (const node of document.querySelectorAll('[data-mac], [data-mac-download]')) node.remove()
   const { text, links } = fields(preview)
   for (const node of document.querySelectorAll('[data-release-text]'))
     node.textContent = text[node.dataset.releaseText]

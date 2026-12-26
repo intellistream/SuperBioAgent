@@ -26,6 +26,8 @@ async function start() {
   const args = [
     '--user-data-dir=' + profile,
     '--sba-background-test',
+    // Keep integration tests away from the macOS login keychain and its permission prompts.
+    ...(process.platform === 'darwin' ? ['--use-mock-keychain'] : []),
     '--disable-background-timer-throttling',
     '--disable-renderer-backgrounding',
     '--disable-backgrounding-occluded-windows',
@@ -421,6 +423,21 @@ test('about page shows the release, team, supervisor and all six project members
   await expect(page.locator('.sidebar')).not.toContainText(/离线演示|推理任务|本机/)
 })
 
+test('word navigation in service fields preserves unsaved edits', async () => {
+  await btn('AI 助手').click()
+  await btn('配置 AI 服务').click()
+  const name = page.getByLabel('服务名称', { exact: true })
+  await name.fill('Local Service A')
+  for (const shortcut of ['Alt+ArrowLeft', 'Alt+Shift+ArrowLeft', 'Alt+ArrowRight']) {
+    await name.press(shortcut)
+    await expect(name).toBeFocused()
+    await expect(name).toHaveValue('Local Service A')
+  }
+  await name.blur()
+  await page.keyboard.press('Alt+ArrowLeft')
+  await expect(page.locator('.home')).toBeVisible()
+})
+
 test('assistant settings, streamed replies, code copy, stop, retry, errors and encrypted restart', async () => {
   const secret = randomUUID()
   const endpoint = await loopback(secret)
@@ -468,7 +485,7 @@ test('assistant settings, streamed replies, code copy, stop, retry, errors and e
     await expect(btn('打开 AI 助手')).toBeVisible()
     await expect(page.locator('#service-key')).toHaveValue('')
     const state = await page.evaluate(() => window.superBio.chat.read())
-    if (process.platform === 'win32') expect(state.profiles[0].keyState).toBe('encrypted')
+    if (['win32', 'darwin'].includes(process.platform)) expect(state.profiles[0].keyState).toBe('encrypted')
     expect(JSON.stringify(state).includes(secret)).toBe(false)
     await btn('打开 AI 助手').click()
     await nav('序列表征')
@@ -534,7 +551,8 @@ test('assistant settings, streamed replies, code copy, stop, retry, errors and e
     await input.fill('重启后继续')
     await input.press('Enter')
     await expect(page.locator('article.message.assistant[data-state=done]')).toHaveCount(3)
-    if (process.platform === 'win32') expect(endpoint.calls.at(-1)?.authenticated).toBe(true)
+    if (['win32', 'darwin'].includes(process.platform))
+      expect(endpoint.calls.at(-1)?.authenticated).toBe(true)
     expect(endpoint.calls.at(-1)?.body.messages).toHaveLength(5)
     expect((await page.evaluate(() => window.superBio.chat.remember(false))).ok).toBe(true)
     expect(
@@ -558,6 +576,8 @@ test('assistant switches services without carrying over drafts, handles compact 
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(940, 640))
     await page.keyboard.press('Control+j')
     await expect(page.locator('aside.assistant.drawer')).toBeVisible()
+    // Let the drawer's first animation frame focus the composer before moving focus to the handle.
+    await expect(page.getByLabel('输入消息', { exact: true })).toBeFocused()
     const bar = page.getByRole('separator', { name: '调整对话宽度' })
     await bar.press('ArrowLeft')
     await expect(bar).toHaveAttribute('aria-valuenow', '368')
@@ -593,4 +613,25 @@ test('assistant switches services without carrying over drafts, handles compact 
   } finally {
     await server.close()
   }
+})
+
+test('macOS native menus, platform label and Command shortcuts', async () => {
+  test.skip(process.platform !== 'darwin')
+  expect(await page.evaluate(() => window.superBio.isMac)).toBe(true)
+  expect(await app.evaluate(({ Menu }) => Menu.getApplicationMenu()?.items.length)).toBeGreaterThan(0)
+  await expect(page.locator('.system-controls')).toHaveCount(0)
+  await expect(page.locator('.search-trigger kbd')).toHaveText('⌘ K')
+  await page.keyboard.press('Meta+k')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.keyboard.press('Meta+j')
+  await expect(page.locator('aside.assistant')).toBeVisible()
+  await page.keyboard.press('Meta+j')
+  await expect(page.locator('aside.assistant')).toBeHidden()
+  await nav('关于')
+  await expect(page.locator('.about-brand')).toContainText('macOS · Apple Silicon')
+  await nav('序列表征')
+  await page.keyboard.press('Meta+Enter')
+  await expect(page.locator('.task-heading .status')).toHaveText('运行中')
 })

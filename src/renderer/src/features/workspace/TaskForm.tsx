@@ -2,7 +2,7 @@ import { Play, RotateCcw, Square, TriangleAlert } from 'lucide-react'
 import { isActive, requestSchema, type Job, type Request } from '../../../../shared/contracts/tasks'
 import { preset } from '../../../../shared/tasks/samples'
 import { builtinKey, withModel, selectedModel } from '../../../../shared/models/manifest'
-import { useApp, service } from '../../app/state'
+import { modifier, useApp, service } from '../../app/state'
 import { Segments } from '../../shared/ui/elements'
 import { Field } from '../../shared/ui/Fields'
 import { ModelFileField, validModel, useModels } from '../models/ModelFiles'
@@ -133,7 +133,7 @@ export function TaskForm({
           <button type="submit" disabled={!parsed.success || !usable} className="btn primary">
             {job ? <RotateCcw size={16} /> : <Play size={14} fill="currentColor" />}
             {job ? (job.status === 'done' ? '重新运行' : '重试任务') : '开始分析'}
-            <kbd>Ctrl ↵</kbd>
+            <kbd>{modifier} ↵</kbd>
           </button>
         )}
       </div>

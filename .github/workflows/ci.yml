@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
   workflow_call:
     inputs:
-      package_windows:
-        description: Build and verify a Windows release candidate
+      package_desktop:
+        description: Build and upload verified Windows and macOS release candidates
         type: boolean
         default: false
 
@@ -45,37 +45,73 @@ jobs:
         run: pnpm test:site
 
       - name: Build desktop
-        if: ${{ !inputs.package_windows }}
+        if: ${{ !inputs.package_desktop }}
         run: pnpm build
 
       - name: Build Windows x64 installer
-        if: inputs.package_windows
+        if: inputs.package_desktop
         run: pnpm dist:win
 
       # Electron installs on first use. Prepare it once before Playwright starts both workers.
       - name: Prepare Electron for parallel desktop tests
-        if: ${{ !inputs.package_windows }}
+        if: ${{ !inputs.package_desktop }}
         run: pnpm exec install-electron
 
       - name: Run desktop integration tests
-        if: ${{ !inputs.package_windows }}
+        if: ${{ !inputs.package_desktop }}
         run: pnpm test:e2e
 
       - name: Install and test the packaged desktop app
-        if: inputs.package_windows
+        if: inputs.package_desktop
         shell: pwsh
         run: ./scripts/test-installer.ps1
 
       - name: Prepare installer, guide, example profile and checksums
-        if: inputs.package_windows
+        if: inputs.package_desktop
         run: node scripts/release.mjs prepare
 
       - name: Upload the tested Windows bundle
-        if: inputs.package_windows
+        if: inputs.package_desktop
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-x64
           path: dist/windows-x64/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  macos:
+    name: Build and test macOS arm64 DMG
+    # Branch pushes keep the fast Windows check. PRs and main also test the packaged Mac app.
+    if: inputs.package_desktop || github.event_name != 'push' || github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Build the ad hoc signed disk image
+        # electron-builder skips all signing on PRs by default. Use only identity "-" on this
+        # read-only runner, without signing secrets or automatic certificate discovery.
+        env:
+          CSC_FOR_PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: pnpm dist:mac
+      - name: Mount the disk image, verify signature and test the installed app
+        run: bash scripts/test-mac.sh
+      - name: Upload the verified macOS disk image and checksum
+        if: inputs.package_desktop
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-arm64
+          path: dist/macos-arm64/
           if-no-files-found: error
           retention-days: 7
           compression-level: 0

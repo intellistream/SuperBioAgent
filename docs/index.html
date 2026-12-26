@@ -110,13 +110,27 @@
                 ><svg class="i" aria-hidden="true" focusable="false"><use href="#s-Windows"></use></svg
                 ><span data-en="Download for Windows">下载 Windows 版</span></a
               >
+              <!-- mac -->
+              <a
+                class="button primary"
+                data-mac-download
+                data-release-link="macInstaller"
+                href="https://github.com/intellistream/SuperBioAgent/releases/latest"
+                aria-haspopup="dialog"
+                ><svg class="i" aria-hidden="true" focusable="false"><use href="#s-Apple"></use></svg
+                ><span data-en="Download for macOS">下载 macOS 版</span></a
+              >
+              <!-- /mac -->
               <a class="button secondary" href="#desktop" id="tour-launch" aria-haspopup="dialog"
                 ><svg class="i" aria-hidden="true" focusable="false"><use href="#s-CirclePlay"></use></svg
                 ><span data-en="Take a tour">查看演示</span></a
               >
             </div>
             <div class="requirements">
-              <span>Windows x64</span><i></i><span data-release-text="size">.exe</span><i></i>
+              <span>Windows x64 · <span data-release-text="size">.exe</span></span><i></i>
+              <!-- mac -->
+              <span data-mac>macOS arm64 · <span data-release-text="macSize">.dmg</span></span><i data-mac></i>
+              <!-- /mac -->
               <a
                 data-release-link="guide"
                 href="https://github.com/intellistream/SuperBioAgent/blob/main/docs/SuperBioAgent-Quickstart.zh-CN.md"
@@ -922,9 +936,9 @@
             </summary>
             <div>
               <p
-                data-en="Up to 40 tasks and 30 conversations are saved locally as plain text by default. Both histories can be disabled separately. Windows protects the key with encryption when available. Otherwise the key lasts for this session only. Check exported JSON for input data before sharing."
+                data-en="Up to 40 tasks and 30 conversations are saved locally as plain text by default. Both histories can be disabled separately. The operating system protects the key with encryption when available. Otherwise the key lasts for this session only. Check exported JSON for input data before sharing."
               >
-                最近 40 条任务与 30 个会话默认明文保存在本机，可在偏好设置中分别关闭记录。密钥由 Windows
+                最近 40 条任务与 30 个会话默认明文保存在本机，可在偏好设置中分别关闭记录。密钥由操作系统
                 加密保护，系统保护不可用时只保留到本次退出。导出的 JSON 包含分析输入，分享前请检查内容。
               </p>
             </div>
@@ -937,10 +951,9 @@
             </summary>
             <div>
               <p
-                data-en="The Windows installer and the desktop source are public. If a download fails, open the release and choose the .exe under Assets. The Scientist-vLLM repository has separate access controls."
+                data-en="The installers and the desktop source are public. If a download fails, open the release and choose the file for your platform under Assets. The Scientist-vLLM repository has separate access controls."
               >
-                不需要。Windows 安装包和桌面端源码均已公开。如果下载失败，请进入发布页，在 Assets 下选择
-                .exe 文件。访问 Scientist-vLLM 后端仓库需要单独的权限。
+                不需要。安装包和桌面端源码均已公开。如果下载失败，请进入发布页，在 Assets 下选择对应平台的文件。访问 Scientist-vLLM 后端仓库需要单独的权限。
               </p>
               <a
                 data-release-link="release"
@@ -962,17 +975,33 @@
             <p>
               <span data-release-text="tag">Desktop</span> &nbsp; · &nbsp; Windows x64 &nbsp; · &nbsp;
               <span data-release-text="size">.exe</span>
+              <!-- mac -->
+              <span data-mac> &nbsp; · &nbsp; macOS arm64 &nbsp; · &nbsp; <span data-release-text="macSize">.dmg</span></span>
+              <!-- /mac -->
             </p>
           </div>
-          <a
-            class="button white"
-            data-download
-            data-release-link="installer"
-            href="https://github.com/intellistream/SuperBioAgent/releases/latest"
-            aria-haspopup="dialog"
-            ><svg class="i" aria-hidden="true" focusable="false"><use href="#s-Windows"></use></svg
-            ><span data-en="Download for Windows">下载 Windows 版</span></a
-          >
+          <div class="closing-actions">
+            <a
+              class="button white"
+              data-download
+              data-release-link="installer"
+              href="https://github.com/intellistream/SuperBioAgent/releases/latest"
+              aria-haspopup="dialog"
+              ><svg class="i" aria-hidden="true" focusable="false"><use href="#s-Windows"></use></svg
+              ><span data-en="Download for Windows">下载 Windows 版</span></a
+            >
+            <!-- mac -->
+            <a
+              class="button white"
+              data-mac-download
+              data-release-link="macInstaller"
+              href="https://github.com/intellistream/SuperBioAgent/releases/latest"
+              aria-haspopup="dialog"
+              ><svg class="i" aria-hidden="true" focusable="false"><use href="#s-Apple"></use></svg
+              ><span data-en="Download for macOS">下载 macOS 版</span></a
+            >
+            <!-- /mac -->
+          </div>
         </section>
       </div>
     </main>
@@ -1071,6 +1100,60 @@
         </p>
       </div>
     </dialog>
+    <!-- mac -->
+    <dialog id="mac-dialog" data-mac aria-labelledby="mac-title">
+      <button type="button" class="dialog-close bare" data-close aria-label="关闭" data-aria-en="Close">
+        <svg class="i" aria-hidden="true" focusable="false"><use href="#s-X"></use></svg>
+      </button>
+      <img src="site-logo.svg" width="60" height="60" alt="" />
+      <h2 id="mac-title">SuperBioAgent <span data-release-text="tag">Desktop</span></h2>
+      <p class="build-size">
+        macOS arm64 &nbsp; · &nbsp; <span data-release-text="macSize">—</span> &nbsp; · &nbsp; .dmg
+      </p>
+      <p
+        class="notice"
+        data-en="For Apple Silicon Macs. Open the DMG, drag SuperBioAgent to Applications, then eject the disk image."
+      >
+        适用于搭载 Apple Silicon 的 Mac。打开 DMG，将 SuperBioAgent 拖入「应用程序」，然后推出磁盘映像。
+      </p>
+      <div class="download-actions">
+        <a
+          class="button primary"
+          data-release-link="macInstaller"
+          href="https://github.com/intellistream/SuperBioAgent/releases/latest"
+          target="_blank"
+          rel="noopener noreferrer"
+          id="mac-installer"
+          ><svg class="i" aria-hidden="true" focusable="false"><use href="#s-Download"></use></svg
+          ><span data-en="Download from GitHub">从 GitHub 下载</span></a
+        >
+        <a
+          data-release-link="macRelease"
+          href="https://github.com/intellistream/SuperBioAgent/releases/latest"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-link"
+          ><span data-en="Release notes">查看发布页</span
+          ><svg class="i" aria-hidden="true" focusable="false"><use href="#s-ArrowUpRight"></use></svg
+        ></a>
+      </div>
+      <div class="integrity">
+        <div>
+          <strong>SHA-256</strong>
+          <button type="button" class="copy" id="mac-copy" aria-live="polite">
+            <svg class="i" aria-hidden="true" focusable="false"><use href="#s-Copy"></use></svg
+            ><span data-en="Copy checksum">复制校验值</span>
+          </button>
+        </div>
+        <code id="mac-digest" tabindex="0" data-release-text="macSha256"></code>
+        <p
+          data-en="This app is ad hoc signed and has not been notarized by Apple. macOS may block the first launch. Verify the source and checksum."
+        >
+          应用使用临时签名，未经 Apple 公证。macOS 可能拦截首次启动，请先核对来源与校验值。
+        </p>
+      </div>
+    </dialog>
+    <!-- /mac -->
     <dialog id="viewer" aria-label="桌面端截图导览" data-aria-en="Desktop screenshot tour">
       <div class="viewer-head">
         <strong id="group-name"></strong>
@@ -1106,6 +1189,10 @@
     </dialog>
     <!-- Local vector symbols. Line icons by Lucide, licensed in THIRD-PARTY-NOTICES.txt. -->
     <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="s-Apple" viewBox="0 0 24 24">
+        <path fill="currentColor" stroke="none"
+          d="M16.9 1c.1 1.4-.5 2.8-1.3 3.7-.9 1-2.2 1.7-3.6 1.6-.1-1.3.5-2.6 1.4-3.6C14.2 1.8 15.7 1.1 16.9 1Zm3.9 7.5a5.1 5.1 0 0 0-2.6 4.4c0 2.4 1.5 3.9 3.1 4.6-.5 1.4-1.2 2.6-2.1 3.8-1 1.3-1.9 2-3.3 1.7-1.1-.2-1.9-.8-3.3-.8-1.5 0-2.4.6-3.4.8-1.4.3-2.5-.6-3.5-2C3 17.4 1.2 11.7 4.2 8.3a5.7 5.7 0 0 1 5-1.9c1.1.1 2.4.9 3.3.9 1 0 2.3-.9 3.8-1 1.9-.1 3.5.6 4.5 2.2Z"/>
+      </symbol>
       <symbol id="s-Windows" viewBox="0 0 24 24">
         <path
           fill="currentColor"

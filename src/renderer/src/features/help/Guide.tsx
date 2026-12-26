@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { Row } from '../../shared/ui/Rows'
 import { Heading } from '../../shared/ui/elements'
-import { useApp } from '../../app/state'
+import { modifier, useApp } from '../../app/state'
 
 const sections = [
   {
@@ -38,7 +38,10 @@ const sections = [
   {
     icon: MessagesSquare,
     title: '配置 AI 助手',
-    text: '在「偏好设置 → AI 服务」填写兼容 Chat Completions 的服务地址、模型名称和密钥。按 Ctrl + J 打开右侧对话。只发送你主动提交的对话内容，分析数据不会自动附加。',
+    text:
+      '在「偏好设置 → AI 服务」填写兼容 Chat Completions 的服务地址、模型名称和密钥。按 ' +
+      modifier +
+      ' + J 打开右侧对话。只发送你主动提交的对话内容，分析数据不会自动附加。',
   },
   {
     icon: Network,
@@ -87,10 +90,10 @@ export function Guide() {
         </h3>
         {[
           ['切换全屏', 'F11'],
-          ['全局搜索', 'Ctrl K'],
-          ['开始分析', 'Ctrl Enter'],
-          ['切换 AI 助手', 'Ctrl J'],
-          ['切换侧边栏', 'Ctrl \\'],
+          ['全局搜索', modifier + ' K'],
+          ['开始分析', modifier + ' Enter'],
+          ['切换 AI 助手', modifier + ' J'],
+          ['切换侧边栏', modifier + ' \\'],
           ['后退 / 前进', 'Alt ← / Alt →'],
           ['关闭弹窗', 'Esc'],
         ].map(([t, k]) => (

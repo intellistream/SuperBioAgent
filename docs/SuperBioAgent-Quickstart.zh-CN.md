@@ -1,10 +1,20 @@
 # SuperBioAgent v0.1.1 使用指南
 
-Windows x64 桌面版。安装后可以直接打开九项分析工具，内置模型配置、示例、字体和图表可断网使用。右侧 AI 助手为可选功能，使用你指定的服务。
+安装后可以直接打开九项分析工具，内置模型配置、示例、字体和图表可断网使用。右侧 AI 助手为可选功能，使用你指定的服务。
 
 ## 安装与升级
 
-1. 从 [v0.1.1 发布页](https://github.com/intellistream/SuperBioAgent/releases/tag/v0.1.1) 获取 `SuperBioAgent-0.1.1-win-x64-setup.exe` 和 `SHA256SUMS.txt`。私有仓库需要使用有权限的 GitHub 账号。
+请在 [v0.1.1 发布页](https://github.com/intellistream/SuperBioAgent/releases/tag/v0.1.1) 查看可用安装包。若只有 `.exe` 安装包，该版本仅提供 Windows 版。
+
+### macOS arm64（仅限提供 DMG 的版本）
+
+1. 在同一版本的发布页下载 `SuperBioAgent-mac-arm64.dmg` 和 `SHA256SUMS.txt`。在下载目录打开终端，执行 `shasum -a 256 SuperBioAgent-mac-arm64.dmg`，与清单中的同名记录核对。摘要不一致时请勿安装。
+2. 退出旧版，打开 DMG，将 SuperBioAgent 拖到「应用程序」文件夹，推出磁盘映像后从「应用程序」启动。
+3. 当前构建使用本地临时签名，未经 Apple 公证。macOS 可能阻止首次打开。请先核实来源和摘要，并遵循设备的安全策略。
+
+### Windows x64
+
+1. 从发布页下载 `SuperBioAgent-0.1.1-win-x64-setup.exe` 和 `SHA256SUMS.txt`。私有仓库需要使用有权限的 GitHub 账号。
 2. 在下载目录打开 PowerShell，运行下面两条命令。对比安装包的 64 位 SHA-256 摘要，忽略字母大小写。若不一致，请重新下载。
 3. 等正在运行的任务完成并退出旧版。双击安装程序，选择当前用户可写的目录。升级时沿用原安装目录。v0.1.0 的偏好和任务记录可以继续使用。
 4. 从开始菜单或桌面打开 SuperBioAgent。当前安装包未签名，Windows 可能显示“未知发布者”。请核对文件来源与摘要，遇到设备策略限制请联系管理员。
@@ -25,7 +35,7 @@ Get-Content .\SHA256SUMS.txt
 
 ## 打开或更换模型文件
 
-软件内置 16 份模型描述文件，位于安装目录下的 `resources\models`。它们定义名称、类型、支持的工具和可选的默认参数。文件版本代表配置版本。安装包不含权重，使用随附配置无需下载其他文件。
+软件内置 16 份模型描述文件，在 Windows 上位于安装目录下的 `resources\models`，在 Mac 上位于 `SuperBioAgent.app/Contents/Resources/models`。它们定义名称、类型、支持的工具和可选的默认参数。文件版本代表配置版本。安装包不含权重，使用随附配置无需下载其他文件。
 
 - 在参数区点击「打开文件」，也可把单个文件拖到模型卡片。工具会检查兼容性。不兼容的文件不会替换原选择。
 - 点击参数区的「模型库」可搜索适用文件。每项工具会保留上次选择。点击「重置」恢复该页内置配置和初始参数。
@@ -49,7 +59,7 @@ Get-Content .\SHA256SUMS.txt
 
 ## 设置右侧 AI 助手
 
-1. 按 Ctrl + J 打开右栏，点击「配置 AI 服务」。也可以从「偏好设置 → AI 服务」进入。
+1. 按 Ctrl + J（Mac 可用 ⌘ J）打开右栏，点击「配置 AI 服务」。也可以从「偏好设置 → AI 服务」进入。
 2. 填写一个便于识别的服务名称、服务端实际提供的模型名称以及 Base URL。兼容 Chat Completions 协议。可填 API 根路径或完整的 `/chat/completions` 地址。远程地址使用 HTTPS。本机服务支持 HTTP，例如 `http://localhost:11434/v1`。请按你的服务实际端口与路径填写。
 3. 在 API Key 栏输入密钥。本机服务无需鉴权时可留空。密钥不要写进 URL、对话消息或模型描述文件。Temperature 和 Max Tokens 留空时使用服务默认值。
 4. 点击「测试连接」会向所填地址发送一条简短请求，可能计费。点击「保存服务」后打开 AI 助手。可继续添加其他服务，从右栏顶部切换。
@@ -68,14 +78,14 @@ Get-Content .\SHA256SUMS.txt
 | 偏好设置 → 通用 → 演示与数据 | 时长可选约 3、8 或 16 秒。开启「模拟一次失败」后可在下一项任务中体验重试 |
 | 任务记录 | 同时运行两项分析，其余按提交顺序排队。运行与排队合计最多 12 项。取消时自动补位 |
 
-Ctrl + K 搜索，Ctrl + Enter 开始分析，Ctrl + J 开关 AI 助手，Ctrl + \ 折叠侧边栏，Alt + ← 或 → 在页面间前进后退，F11 切换全屏，Esc 关闭弹窗。
+在 Mac 上可用 ⌘ 代替 Ctrl，用 Option 代替 Alt。Ctrl + K 搜索，Ctrl + Enter 开始分析，Ctrl + J 开关 AI 助手，Ctrl + \ 折叠侧边栏，Alt + ← 或 → 在页面间前进后退，F11 切换全屏，Esc 关闭弹窗。
 
 ## 数据位置与退出
 
-应用将数据存放在 `%APPDATA%\SuperBioAgent`。任务与对话记录默认以明文分别保存，最多保留 40 条任务和 30 个对话。API Key 使用 Windows 加密保护，系统保护不可用时仅在当前会话有效。手动导出的 JSON 包含输入，请谨慎分享。
+Windows 数据目录为 `%APPDATA%\SuperBioAgent`，macOS 数据目录为 `~/Library/Application Support/SuperBioAgent`。任务与对话记录默认以明文分别保存，最多保留 40 条任务和 30 个对话。API Key 使用系统加密保护，系统保护不可用时仅在当前会话有效。手动导出的 JSON 包含输入，请谨慎分享。
 
 - 在「偏好设置 → 通用」关闭「本地历史记录」，清除磁盘上的任务记录。退出时尚未完成的任务会在下次启动时标为已中断。
 - 在「偏好设置 → AI 服务」关闭「保存对话记录」可清除磁盘上的对话。关闭保存后，当次会话内仍可查看。再次开启会把当前记录重新保存。移除服务会移除配置和密钥，对话记录可单独清除。
-- 卸载请到 Windows「设置 → 应用 → 已安装的应用」。卸载保留用户配置、源文件及导出文件。
+- Windows 用户可在「设置 → 应用 → 已安装的应用」中卸载。Mac 用户可退出应用后将其移到废纸篓。卸载保留用户配置、源文件及导出文件。
 
 [历史版本](https://github.com/intellistream/SuperBioAgent/releases) · [上游任务分析](https://github.com/intellistream/SuperBioAgent/blob/v0.1.1/docs/UPSTREAM.zh-CN.md) · [参考素材](https://github.com/intellistream/SuperBioAgent/blob/v0.1.1/docs/ASSETS.zh-CN.md)

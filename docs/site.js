@@ -48,7 +48,8 @@
     for (const btn of [language, themeBtn, menu]) btn.hidden = false
     setupNavigation(menu)
     setupDialogs()
-    setupDownload()
+    setupDownload($('#download-dialog'), '[data-download]')
+    if ($('#mac-dialog')) setupDownload($('#mac-dialog'), '[data-mac-download]')
     const openGallery = setupViewer()
     const refreshTools = setupTools(openGallery)
     const languageContent = all('[data-en]').map((el) => [el, el.textContent.trim(), el.dataset.en])
@@ -220,18 +221,17 @@
       })
     }
   }
-  function setupDownload() {
-    const dialog = $('#download-dialog')
-    const copy = $('#copy')
+  function setupDownload(dialog, selector) {
+    const copy = $('.copy', dialog)
     const label = $('span', copy)
-    const digest = $('#digest')
+    const digest = $('code', dialog)
     let timer
     function reset() {
       clearTimeout(timer)
       label.textContent = t('复制校验值', 'Copy checksum')
       $('use', copy).setAttribute('href', '#s-Copy')
     }
-    for (const link of all('[data-download]'))
+    for (const link of all(selector))
       link.addEventListener('click', (event) => {
         if (!dialog.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
         event.preventDefault()

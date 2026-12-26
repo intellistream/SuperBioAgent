@@ -1,7 +1,7 @@
 import { Clock3, Eye, FolderClock, Palette, ToggleRight, ChevronRight } from 'lucide-react'
 import { Row, Toggle } from '../../shared/ui/Rows'
 import { AISettings } from './AISettings'
-import { service, useApp } from '../../app/state'
+import { service, platformName, useApp } from '../../app/state'
 import { Heading, Segments } from '../../shared/ui/elements'
 import { ThemeChoice } from '../../app/Shell'
 import logo from '../../assets/logo.svg'
@@ -83,7 +83,9 @@ export function Settings() {
               <img alt="" src={logo} />
               <div>
                 <strong>SuperBioAgent</strong>
-                <p>v{version} · Windows x64</p>
+                <p>
+                  v{version} · {platformName}
+                </p>
               </div>
               <button className="link" onClick={() => go({ page: 'about' })}>
                 查看团队

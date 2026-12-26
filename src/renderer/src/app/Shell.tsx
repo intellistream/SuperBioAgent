@@ -24,7 +24,7 @@ import { useModels } from '../features/models/ModelFiles'
 import logo from '../assets/logo.svg'
 import { isActive, tasks, themes } from '../../../shared/contracts/tasks'
 import { appPages, info, pageName, themeNames, type Route } from './library'
-import { service, useApp, useEscape } from './state'
+import { modifier, service, useApp, useEscape } from './state'
 import { IconButton, TaskIcon, Dialog } from '../shared/ui/elements'
 import catalog from '../features/models/catalog.json'
 
@@ -135,7 +135,7 @@ export function Toolbar({
       <button type="button" className="search-trigger" onClick={openSearch}>
         <Search size={15} />
         <span>搜索任务或模型</span>
-        <kbd>Ctrl K</kbd>
+        <kbd>{modifier} K</kbd>
       </button>
       <div className="theme-anchor">
         <IconButton
@@ -158,14 +158,14 @@ export function Toolbar({
       <button
         className="assistant-toggle"
         aria-label="AI 助手"
-        title="AI 助手  Ctrl + J"
+        title={'AI 助手  ' + modifier + ' + J'}
         aria-expanded={chatOpen}
         onClick={() => toggleChat()}
       >
         <MessagesSquare size={17} />
         <span>AI 助手</span>
       </button>
-      <div className="system-controls" />
+      {!service.isMac && <div className="system-controls" />}
     </header>
   )
 }

@@ -1361,7 +1361,7 @@ dialog[open] {
     transform: translateY(10px) scale(0.99);
   }
 }
-#download-dialog {
+:is(#download-dialog, #mac-dialog) {
   width: 510px;
   padding: 38px;
 }
@@ -1372,12 +1372,12 @@ dialog[open] {
   color: var(--body);
   background: var(--surface);
 }
-#download-dialog h2 {
+:is(#download-dialog, #mac-dialog) h2 {
   font-size: 28px;
   letter-spacing: -0.05em;
   margin-top: 21px;
 }
-#download-dialog h2 span {
+:is(#download-dialog, #mac-dialog) h2 span {
   margin-left: 4px;
   font-size: 16px;
   font-weight: 550;
@@ -1430,7 +1430,7 @@ dialog[open] {
   width: 16px;
   height: 16px;
 }
-#digest {
+.integrity code {
   display: block;
   word-break: break-all;
   font:
@@ -2362,14 +2362,14 @@ dialog[open] {
   .caption p {
     font-size: 13.5px;
   }
-  #download-dialog {
+  :is(#download-dialog, #mac-dialog) {
     padding: 26px;
     border-radius: 22px;
   }
-  #download-dialog img {
+  :is(#download-dialog, #mac-dialog) img {
     width: 50px;
   }
-  #download-dialog h2 {
+  :is(#download-dialog, #mac-dialog) h2 {
     font-size: 24px;
     margin-top: 17px;
   }
@@ -2509,7 +2509,7 @@ dialog[open] {
   .engine-links .text-link {
     font-size: 13px;
   }
-  #download-dialog {
+  :is(#download-dialog, #mac-dialog) {
     padding: 24px 19px;
   }
   .download-actions {
@@ -2635,5 +2635,85 @@ html:not(.js) .preview {
   }
   [role='tab'][aria-selected='true'] {
     outline: 2px solid Highlight;
+  }
+}
+
+/* Keep platform buttons together and let the tour wrap on narrow displays. */
+.closing-actions,
+.hero-actions:has([data-mac-download]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.hero-actions:has([data-mac-download]) .button,
+.closing-actions:has([data-mac-download]) .button {
+  padding-inline: clamp(16px, 1.55vw, 26px);
+}
+.requirements:has([data-mac]) {
+  flex-wrap: wrap;
+  max-width: 100%;
+  row-gap: 4px;
+}
+@media (max-width: 1100px) {
+  .closing-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@media (max-width: 760px) {
+  .hero-actions:has([data-mac-download]),
+  .closing-actions:has([data-mac-download]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: min(100%, 420px);
+    margin-inline: auto;
+  }
+  .hero-actions:has([data-mac-download]) .button,
+  .closing-actions:has([data-mac-download]) .button {
+    padding-inline: 6px;
+    gap: 6px;
+    width: 100%;
+    font-size: clamp(12px, 3.5vw, 15px);
+  }
+  :lang(en) :is(.hero-actions,.closing-actions):has([data-mac-download]) .button {
+    font-size: clamp(11px, 3vw, 14px);
+  }
+  .hero-actions:has([data-mac-download]) #tour-launch {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: auto;
+    padding-inline: 18px;
+  }
+  .requirements:has([data-mac]) {
+    justify-content: center;
+    column-gap: 8px;
+    font-size: 11px;
+  }
+  .requirements i[data-mac] {
+    display: none;
+  }
+  .requirements:has([data-mac]) a {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+}
+@media (min-width: 761px) and (max-width: 950px) {
+  :lang(en) .hero-actions:has([data-mac-download]) .button {
+    font-size: 13px;
+    gap: 6px;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 450px) {
+  :lang(en) .closing-actions:has([data-mac-download]) {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 370px) {
+  .hero-actions:has([data-mac-download]),
+  .closing-actions:has([data-mac-download]) {
+    grid-template-columns: 1fr;
   }
 }

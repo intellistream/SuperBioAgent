@@ -19,6 +19,8 @@
     "test:e2e": "playwright test",
     "build:site": "node scripts/build-site.mjs",
     "test:site": "pnpm build:site && node tests/desktop/website.mjs",
+    "pack:mac": "node scripts/mac-icon.mjs && electron-builder --mac dmg --arm64 --publish never",
+    "dist:mac": "pnpm build && pnpm pack:mac",
     "pack:win": "electron-builder --win nsis --x64 --publish never",
     "dist:win": "pnpm build && pnpm pack:win",
     "assets": "node scripts/icon.mjs && node scripts/notices.mjs",

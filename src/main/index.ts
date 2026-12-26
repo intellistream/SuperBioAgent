@@ -10,7 +10,8 @@ import { registerAssets, devURL, homeURL } from './app/protocol'
 import { readJson, writeJson } from './storage/json'
 import { connect } from './ipc/routes'
 app.setName('SuperBioAgent')
-app.setAppUserModelId('org.intellistream.superbioagent')
+const mac = process.platform === 'darwin'
+if (process.platform === 'win32') app.setAppUserModelId('org.intellistream.superbioagent')
 protocol.registerSchemesAsPrivileged([
   { scheme: 'sba', privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ])
@@ -29,7 +30,7 @@ function start() {
     app.getVersion(),
     (state) => {
       if (!win || win.isDestroyed()) return
-      if (lastTheme !== state.settings.theme) {
+      if (!mac && lastTheme !== state.settings.theme) {
         lastTheme = state.settings.theme
         win.setTitleBarOverlay(appearance(lastTheme))
       }
@@ -59,7 +60,16 @@ function start() {
     },
   )
   registerAssets()
-  Menu.setApplicationMenu(null)
+  Menu.setApplicationMenu(
+    mac
+      ? Menu.buildFromTemplate([
+          { role: 'appMenu' },
+          { role: 'editMenu' },
+          { label: '显示', submenu: [{ role: 'togglefullscreen' }] },
+          { role: 'windowMenu' },
+        ])
+      : null,
+  )
   const background = app.commandLine.hasSwitch('sba-background-test')
   const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
   const minWidth = Math.min(940, area.width)
@@ -77,8 +87,8 @@ function start() {
     title: 'SuperBioAgent',
     backgroundColor: '#f6f7fa',
     autoHideMenuBar: true,
-    titleBarStyle: 'hidden',
-    titleBarOverlay: appearance(queue.snapshot().settings.theme),
+    titleBarStyle: mac ? 'default' : 'hidden',
+    titleBarOverlay: mac ? false : appearance(queue.snapshot().settings.theme),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       nodeIntegration: false,
@@ -102,9 +112,10 @@ function start() {
   window.webContents.on('will-attach-webview', (event) => event.preventDefault())
 
   connect(window, homeURL, devURL, queue, models, chat)
-  nativeTheme.on('updated', () => {
-    if (win && !win.isDestroyed()) win.setTitleBarOverlay(appearance(queue.snapshot().settings.theme))
-  })
+  if (!mac)
+    nativeTheme.on('updated', () => {
+      if (win && !win.isDestroyed()) win.setTitleBarOverlay(appearance(queue.snapshot().settings.theme))
+    })
   window.once('ready-to-show', () => {
     if (!background) window.show()
   })

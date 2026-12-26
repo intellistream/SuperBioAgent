@@ -16,6 +16,11 @@ const repo = 'https://github.com/intellistream/SuperBioAgent'
 const next = '0.1.' + (Number(release.tag.split('.')[2]) + 1)
 const simulated = {
   tag: 'v' + next,
+  mac: {
+    bytes: 130023424,
+    sha256: 'cd'.repeat(32),
+    installer: repo + '/releases/download/v' + next + '/SuperBioAgent-mac-arm64.dmg',
+  },
   bytes: 146800640,
   sha256: 'ab'.repeat(32),
   installer: repo + '/releases/download/v' + next + '/SuperBioAgent-' + next + '-win-x64-setup.exe',
@@ -125,7 +130,22 @@ async function verifyLayout(page) {
 }
 
 async function checkRelease(page, expected) {
-  const { tag, bytes, sha256, installer } = expected
+  const { tag, bytes, sha256, installer, mac } = expected
+  const downloads = page.locator('[data-mac-download]')
+  await expect(downloads).toHaveCount(mac ? 2 : 0)
+  await expect(page.locator('#mac-dialog')).toHaveCount(mac ? 1 : 0)
+  if (mac) {
+    for (const link of await downloads.all()) await expect(link).toHaveAttribute('href', mac.installer)
+    await expect(page.locator('#mac-installer')).toHaveAttribute('href', mac.installer)
+    await expect(page.locator('#mac-digest')).toHaveText(mac.sha256)
+    await expect(page.locator('#mac-dialog .build-size')).toContainText(
+      (mac.bytes / 1048576).toFixed(1) + ' MiB',
+    )
+    await expect(page.locator('#mac-dialog [data-release-link="macRelease"]')).toHaveAttribute(
+      'href',
+      mac.installer.replace(/\/download\/([^/]+)\/[^/]+$/, '/tag/$1'),
+    )
+  }
   const size = (bytes / 1024 ** 2).toFixed(1) + ' MiB'
   const version = tag.slice(1)
   assert.equal(
@@ -138,7 +158,7 @@ async function checkRelease(page, expected) {
   await expect(page.locator('.closing p')).toContainText(tag)
   await expect(page.locator('.closing p')).toContainText(size)
   await expect(page.locator('#download-title')).toContainText(tag)
-  await expect(page.locator('.build-size')).toContainText(size)
+  await expect(page.locator('#download-dialog .build-size')).toContainText(size)
   await expect(page.locator('#digest')).toHaveText(sha256)
   await expect(page.locator('[data-download], #installer')).toHaveCount(3)
   for (const link of await page.locator('[data-download], #installer').all())
@@ -409,6 +429,21 @@ try {
   )
   await future.locator('#copy').click()
   assert.equal(await future.evaluate(() => window.copied), simulated.sha256)
+  await future.keyboard.press('Escape')
+  for (const link of await future.locator('[data-mac-download]').all()) {
+    await link.click()
+    await expect(future.locator('#mac-dialog')).toBeVisible()
+    await expect(future.locator('#mac-dialog .notice')).toContainText('Apple Silicon')
+    await future.locator('#mac-copy').click()
+    assert.equal(await future.evaluate(() => window.copied), simulated.mac.sha256)
+    await future.keyboard.press('Escape')
+  }
+  for (const width of [320, 375, 390, 430, 768, 820, 1024, 1280, 1440]) {
+    await future.setViewportSize({ width, height: 820 })
+    await verifyLayout(future)
+    await future.locator('#language').click()
+    await verifyLayout(future)
+  }
   await future.close()
   const plain = await openPage(browser, base + 'next.html', { javaScriptEnabled: false })
   await checkRelease(plain, simulated)

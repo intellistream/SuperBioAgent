@@ -1,6 +1,6 @@
 import { ArrowUpRight, GraduationCap, Users, Building2, CodeXml } from 'lucide-react'
 import { team, mentor, participants, type GitHubPage } from '../../../../shared/contracts/desktop'
-import { useApp, service } from '../../app/state'
+import { platformName, useApp, service } from '../../app/state'
 import logo from '../../assets/logo.svg'
 
 export function About() {
@@ -15,7 +15,9 @@ export function About() {
         <div>
           <h1>SuperBioAgent</h1>
           <p>生物信息学分析工作台</p>
-          <span>v{version} · Windows x64</span>
+          <span>
+            v{version} · {platformName}
+          </span>
         </div>
         <button
           className="btn"

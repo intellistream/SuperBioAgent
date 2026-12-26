@@ -12,6 +12,7 @@ electronLanguages:
   - en-US
 files:
   - out/**/*
+  - '!out/mac-icon.png'
   - package.json
 extraResources:
   - from: resources/models
@@ -19,6 +20,19 @@ extraResources:
     filter: ['*.sba-model.json']
   - from: docs/THIRD-PARTY-NOTICES.txt
     to: THIRD-PARTY-NOTICES.txt
+mac:
+  category: public.app-category.education
+  icon: out/mac-icon.png
+  identity: '-'
+  notarize: false
+  target:
+    - target: dmg
+      arch: [arm64]
+dmg:
+  artifactName: SuperBioAgent-mac-${arch}.${ext}
+  title: SuperBioAgent
+  sign: false
+  writeUpdateInfo: false
 win:
   icon: build/icon.ico
   target:

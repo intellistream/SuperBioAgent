@@ -9,7 +9,7 @@
 ## 容易遗漏的行为
 
 - 改[主题变量](../src/renderer/src/shared/styles/base.css)时核对原生标题栏按钮颜色、跟随系统切换和减少动态效果。用 940 × 640 窗口打开右栏，再切回宽窗口，检查焦点、滚动和主操作是否可达。
-- 全局快捷键应避开输入法组字、长按重复、已处理事件和打开的对话框。焦点在 AI 助手里时，Ctrl + Enter 不应提交分析任务。测试 F11 用 Electron 的 `sendInputEvent`，页面键盘模拟会跳过主进程的 `before-input-event`。
+- 全局快捷键应避开输入法组字、长按重复、已处理事件和打开的对话框。可编辑区域内的 Option + 方向键用于移动光标或选择文本，不能触发页面导航。焦点在 AI 助手里时，Ctrl / Command + Enter 不应提交分析任务。测试 F11 用 Electron 的 `sendInputEvent`，页面键盘模拟会跳过主进程的 `before-input-event`。
 - [关于页](../src/renderer/src/features/about/About.tsx)读取应用运行时版本。团队、导师与成员链接取自共享协议，测试通过替换 `shell.openExternal` 核对目标地址。
 - 新增桌面能力时沿[共享协议](../src/shared/contracts/desktop.ts)、[预加载桥接](../src/preload/index.ts)、[主进程路由](../src/main/ipc/routes.ts)核对参数、发起窗口和主框架。开发服务器能访问的资源，还需在 [sba 协议](../src/main/app/protocol.ts)下验证文件类型和路径。
 
